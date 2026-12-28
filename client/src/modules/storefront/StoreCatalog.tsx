@@ -53,6 +53,30 @@ export const StoreCatalog: React.FC<StoreCatalogProps> = ({
     };
   }, []);
 
+    useEffect(() => {
+    if (!isOnline) return;
+
+    const cacheStore = async () => {
+      const lastSyncedAt = Date.now();
+      await db.stores.put({
+        id: store.id,
+        hostStudentId: store.hostStudentId,
+        name: store.name,
+        vendorOrigin: store.vendorOrigin,
+        defaultConvenienceFee: store.defaultConvenienceFee,
+        markupPercentage: store.markupPercentage,
+        isActive: store.isOpen,
+        isSynced: true,
+        lastSyncedAt,
+        updatedAt: lastSyncedAt,
+      });
+    };
+
+    void cacheStore().catch((error) => {
+      console.error('Failed to cache store:', error);
+    });
+  }, [isOnline, store]);
+  
   useEffect(() => {
     if (!isOnline || products.length === 0) return;
 
